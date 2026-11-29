@@ -339,6 +339,11 @@ This gate exists specifically to prevent a same-version Tampermonkey **Reinstall
 
 
 
+## File moves on Windows - use Robocopy (mandatory)
+
+- Whenever software or a script moves files or folders on Windows, it must perform the move with `robocopy`.
+- Treat Robocopy exit codes of 8 or higher as failure. Never delete source data after a failed or unverified copy.
+
 ## GitHub Actions policy
 
 This is a blocking repository rule.
