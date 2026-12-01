@@ -8,6 +8,7 @@ Tools for cleaning and organizing an artist's discography and preparing it for a
 
 | Tool | Version | What it does |
 | --- | --- | --- |
+| [qBittorrent Relinker](tools/qBittorrent_Relinker_v0.01.00.pyw) | 0.01.00 | Windows PySide6 app for qBittorrent 5.x. Enable the local Web UI, enter its credentials if required, then click **Scan all drives and relink**. Finds missing-files and errored torrents across local drives, relinks unique matches within a 1% size gap, and requests a hash recheck. |
 | Music Library Organizer | merged into [Music Collection Cleaner](https://github.com/karpuzikov/MCC) v0.5.124 | Last standalone version: [0.3.23](version-history/Music%20Library%20Organizer%20v0.03.23.pyw). Its guide stays in `tools/music-library-organizer/`; tests moved to MCC. |
 | [Duplicate Edition Analyzer](tools/Duplicate%20Edition%20Analyzer%20v0.22.13.pyw) | 0.22.13 - Under construction ⚠️ | Finds duplicate recordings and redundant editions by acoustic fingerprint; interactive Release Map. Source only; the [standalone EXE](https://github.com/karpuzikov/userscripts/releases/download/duplicate-edition-analyzer-v0.22.12/Duplicate.Edition.Analyzer.0.22.12.exe) is still v0.22.12. |
 | [ALAC Conversion Automation](tools/ALAC%20Conversion%20Automation%20v0.02.01.pyw) | 0.2.1 - Under construction ⚠️ | Lossless -> ALAC **in place**. Single files: the source is **deleted** after the decoded audio matches. CUE releases: the source is **kept**. |
