@@ -245,19 +245,29 @@ A first-time user must be able to understand every core UI element without prior
 - Every long-running operation must visibly prove that it is active: show the current stage, a progress bar where measurable, processed/total counts, elapsed time, and a compact activity/log area when multiple stages are involved.
 - Software must not appear frozen while doing background work.
 
+## Visible loading and status - mandatory for every piece of software, ever
+
+User's explicit, permanent order (2026-12-12): the user must never have to guess whether something is loading, finished, or stuck. This applies to **all software, all projects, past, current and future**: anything that loads, fetches, pulls, scans, checks, imports, exports, syncs or computes in the background.
+
+- **Show that it is happening.** The instant work is queued or started, the place where the result will appear shows a visible in-progress indicator (spinner, progress bar or "Loading..." text). An empty slot that may later fill in is forbidden: empty must always mean "finished, nothing here".
+- **Show the current status.** Every item and every page-wide batch shows its real state: waiting, in progress, done, nothing found, or still retrying. Show counts for batches (for example "12/30"). Tooltips may carry detail, but the state itself is visible without hovering.
+- **Same state vocabulary everywhere.** Use these states, and never leave a fifth, unlabeled one: queued, working, done, done with nothing found, still retrying.
+- **Retrying is a visible state, not a hidden one.** If a request gets no answer and is retried, the indicator stays in progress and says it is still waiting. It never silently disappears and never turns into a bare error (MusicBrainz wording rules below still apply: no "failed" or "error" for unanswered MusicBrainz requests).
+- **Completion is visible too.** When a batch finishes, the indicator changes to its done state (for example "30/30 ✓"); it does not just vanish.
+- **Stuck must be distinguishable from slow.** Long operations show elapsed time or a moving indicator so that a frozen process looks different from a working one.
+- The indicator follows the UI rules: inline beside existing content, native to the host look, never a full row of its own.
+- Before declaring any user-facing work complete, check with a real screenshot taken **during** loading and one **after** it, and confirm that the two states can be told apart. Record this check in `CONTINUITY.md`; if it was not run, record it as **NOT RUN**.
+
 ## MusicBrainz request reliability
 
 This is a mandatory global rule for **all current and future MusicBrainz-related software**, including userscripts, desktop tools, importers, matchers, lookup utilities, and any other software that sends requests to MusicBrainz.
 
-- Any MusicBrainz HTTP request that receives **HTTP 503 Service Unavailable** must automatically retry.
-- 503 retries are **unlimited**. Do not stop after a fixed attempt count.
-- Continue retrying until MusicBrainz returns a response whose status is not 503.
-- Respect the `Retry-After` response header when MusicBrainz provides one.
-- When `Retry-After` is absent or invalid, wait at least 5 seconds before retrying to avoid hammering the service.
-- Once a non-503 response is received, resume the software's normal handling for that status. Do not turn permanent 404/400/etc. responses into infinite retry loops.
-- A timeout, network failure, 429, or other status may use its own existing policy, but **503 must never fail permanently because an attempt limit was reached**.
+- **Never give up on a MusicBrainz request.** (User's explicit, permanent order, 2026-12-08: "you repeat it in one second until you get an answer".) Any MusicBrainz request that does not get an answer is retried **every 1 second**, with **no attempt limit**, until MusicBrainz answers.
+- "No answer" means: network failure, timeout, HTTP 429, HTTP 503, or any other 5xx. None of these may ever end in a failure.
+- Never show the user "failed", "error", "not found", "busy" or similar status for a MusicBrainz request that went unanswered; keep the loading state until the answer arrives.
+- A real answer (2xx, or a 4xx such as 404 meaning the entity does not exist) is handled as data, silently; it is not a reason to show an error.
 - This rule applies to every MusicBrainz request path, not only primary API calls. It includes Web Service requests, same-origin MusicBrainz helper endpoints, edit-preview/data requests, URL lookups, artist/recording/release lookups, and MusicBrainz requests made through `fetch`, XHR, `GM_xmlhttpRequest`, or equivalent clients.
-- New MusicBrainz-related code must use a shared 503-retry helper or equivalent centralized mechanism wherever practical so individual features cannot silently omit this behavior.
+- All MusicBrainz-related code must go through one shared retry layer (in a userscript: a top-of-file wrapper that shadows `fetch` and `GM_xmlhttpRequest` for MusicBrainz URLs), so no feature can omit this behavior.
 
 ## Userscript distribution and update integrity
 
@@ -392,3 +402,11 @@ This rule applies to all current and future ComfyUI workflows created or updated
 - For MiniMax H3 Image-to-Video, the optimized prompt must use exactly these sections: `integrated_multimodal_description`, `overall_soundscape`, and `non_diegetic_music`. Motion should be chronological and physically plausible.
 - For MiniMax H3 workflows with audio disabled, the optimizer must set both `overall_soundscape` and `non_diegetic_music` to exactly `none`.
 - The existing Qwen Image 2.1 workflow architecture using `TextGenerate` + source image + ON/OFF switch + failure fallback is the canonical implementation pattern to reuse in future workflows.
+
+## MusicBrainz edit notes - mandatory
+
+Every MusicBrainz script must say in the edit note what it did, in plain words, so other editors understand the edit. A script link alone is not enough.
+
+## No full-row elements
+
+No added element may ever take a whole row by itself: no button, panel, box, status line or anything else, in any project (MusicBrainz-related or not), unless the user explicitly asks otherwise. Place it inline beside existing content; a large panel opens as a dropdown/popover, never as a new row.
